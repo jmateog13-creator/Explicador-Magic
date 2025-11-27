@@ -1,0 +1,2 @@
+# Explicador Magic
+
