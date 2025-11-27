@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explicador Màgic - HobbyLearn</title>
+    
+    <!-- 1. Cargar Estilos (Tailwind CSS) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Cargar React y ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- 3. Cargar Babel (para traducir el código React) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- 4. Cargar Iconos (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Fuente muy legible */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        
+        /* Animación suave para la aparición */
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Accedemos a React y Lucide desde el navegador (sin imports)
+        const { useState, useEffect } = React;
+
+        // Componente simple para Iconos (soluciona el error de import)
+        const Icon = ({ name, className = "" }) => {
+            const iconName = name; 
+            // Renderizamos un placeholder <i> que Lucide rellenará luego
+            return <i data-lucide={iconName} className={className}></i>;
+        };
+
+        const App = () => {
+            const [topic, setTopic] = useState('');
+            const [hobby, setHobby] = useState('');
+            const [format, setFormat] = useState('');
+            const [language, setLanguage] = useState('');
+            const [generatedPrompt, setGeneratedPrompt] = useState('');
+            const [copied, setCopied] = useState(false);
+
+            // Efecto: Actualiza los iconos cuando cambia el contenido
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [generatedPrompt, copied, topic]);
+
+            // Efecto: Genera el prompt automáticamente
+            useEffect(() => {
+                if (!topic && !hobby) {
+                    setGeneratedPrompt('');
+                    return;
+                }
+
+                const promptText = `Actua com un professor expert de secundària, empàtic i divertit. 
+Vull entendre aquest tema acadèmic: "${topic || '[TEMA]'}"
+    
+LA TEVA MISSIÓ:
+Explica'm aquest tema per a un nivell de 3r d'ESO (14-15 anys).
+Has de fer servir EXCLUSIVAMENT metàfores, analogies i vocabulari del món de: "${hobby || '[HOBBY]'}" perquè jo ho entengui millor.
+
+🎨 FORMAT CREATIU:
+No vull una explicació avorrida. Explica-m'ho en format de: "${format || 'Explicació didàctica i divertida'}".
+(Per exemple: Si demano un "Reel d'Instagram", fes servir un to ràpid, visual i amb emojis. Si demano un "Conte", comença amb "Hi havia una vegada...").
+
+🌍 IDIOMA DE SORTIDA:
+Respon en: "${language || "El mateix idioma en què t'escric el tema"}".
+
+ESTRUCTURA DE LA TEVA RESPOSTA:
+1. 🎮 La Connexió: Una frase ganxo que connecti el tema amb el meu hobby.
+2. 📖 El Contingut (${format || 'Explicació'}): El desenvolupament del tema seguint el format demanat.
+3. 💡 Resum: 3 punts clau per recordar.`;
+
+                setGeneratedPrompt(promptText);
+            }, [topic, hobby, format, language]);
+
+            const copyToClipboard = () => {
+                navigator.clipboard.writeText(generatedPrompt);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4">
+                    
+                    <div className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden border-2 border-slate-200">
+                        
+                        {/* Encabezado: Colores fuertes para contraste */}
+                        <div className="bg-teal-700 p-8 text-center text-white">
+                            <div className="inline-flex items-center justify-center p-3 bg-white/20 rounded-2xl backdrop-blur-sm mb-4">
+                                <Icon name="sparkles" className="w-8 h-8 text-yellow-300" />
+                            </div>
+                            <h1 className="text-3xl font-extrabold mb-2 tracking-tight">Explicador Màgic 2.0</h1>
+                            <p className="text-teal-100 font-medium text-lg">
+                                Dissenya la teva explicació perfecta
+                            </p>
+                        </div>
+
+                        {/* Cuerpo Principal */}
+                        <div className="p-6 md:p-8 space-y-8">
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                {/* Input: Tema */}
+                                <div className="space-y-2">
+                                    <label className="flex items-center gap-2 text-base font-bold text-gray-900 uppercase tracking-wide">
+                                        <Icon name="book-open" className="w-5 h-5 text-teal-700" />
+                                        Què has d'estudiar?
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={topic}
+                                        onChange={(e) => setTopic(e.target.value)}
+                                        placeholder="Ex: La Fotosíntesi"
+                                        className="w-full p-4 bg-white border-2 border-slate-300 rounded-xl focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all font-semibold text-gray-800 placeholder-gray-500 shadow-sm"
+                                    />
+                                </div>
+
+                                {/* Input: Hobby */}
+                                <div className="space-y-2">
+                                    <label className="flex items-center gap-2 text-base font-bold text-gray-900 uppercase tracking-wide">
+                                        <Icon name="heart" className="w-5 h-5 text-pink-600" />
+                                        Què t'apassiona?
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={hobby}
+                                        onChange={(e) => setHobby(e.target.value)}
+                                        placeholder="Ex: Minecraft, Futbol..."
+                                        className="w-full p-4 bg-white border-2 border-slate-300 rounded-xl focus:border-pink-600 focus:ring-2 focus:ring-pink-100 outline-none transition-all font-semibold text-gray-800 placeholder-gray-500 shadow-sm"
+                                    />
+                                </div>
+
+                                {/* Input: Formato */}
+                                <div className="space-y-2">
+                                    <label className="flex items-center gap-2 text-base font-bold text-gray-900 uppercase tracking-wide">
+                                        <Icon name="clapperboard" className="w-5 h-5 text-orange-600" />
+                                        En quin format?
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={format}
+                                        onChange={(e) => setFormat(e.target.value)}
+                                        placeholder="Ex: Un conte, Un Reel..."
+                                        className="w-full p-4 bg-white border-2 border-slate-300 rounded-xl focus:border-orange-600 focus:ring-2 focus:ring-orange-100 outline-none transition-all font-semibold text-gray-800 placeholder-gray-500 shadow-sm"
+                                    />
+                                </div>
+
+                                {/* Input: Idioma */}
+                                <div className="space-y-2">
+                                    <label className="flex items-center gap-2 text-base font-bold text-gray-900 uppercase tracking-wide">
+                                        <Icon name="globe" className="w-5 h-5 text-blue-600" />
+                                        En quin idioma?
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={language}
+                                        onChange={(e) => setLanguage(e.target.value)}
+                                        placeholder="Ex: Català, Anglès..."
+                                        className="w-full p-4 bg-white border-2 border-slate-300 rounded-xl focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all font-semibold text-gray-800 placeholder-gray-500 shadow-sm"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Área de Resultado */}
+                            <div className={`transition-all duration-500 ease-in-out ${topic || hobby ? 'opacity-100 translate-y-0' : 'opacity-50 translate-y-4'}`}>
+                                <div className="relative group">
+                                    <div className="absolute -inset-1 bg-gradient-to-r from-teal-500 to-emerald-500 rounded-2xl opacity-20 group-hover:opacity-40 transition duration-200"></div>
+                                    <div className="relative bg-white border-2 border-slate-200 rounded-xl p-6 shadow-md">
+                                        
+                                        <div className="flex justify-between items-center mb-4 border-b border-slate-100 pb-4">
+                                            <h3 className="font-bold text-gray-800 flex items-center gap-2 text-lg">
+                                                <Icon name="message-circle" className="w-6 h-6 text-teal-600" />
+                                                La teva Petició per a la IA:
+                                            </h3>
+                                            <button
+                                                onClick={copyToClipboard}
+                                                disabled={!topic && !hobby}
+                                                className={`flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-bold transition-all shadow-md ${
+                                                    copied 
+                                                        ? 'bg-green-600 text-white' 
+                                                        : 'bg-slate-900 text-white hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed'
+                                                }`}
+                                            >
+                                                <Icon name={copied ? "check" : "copy"} className="w-4 h-4 text-white" />
+                                                {copied ? 'Copiat!' : 'Copiar Text'}
+                                            </button>
+                                        </div>
+
+                                        <div className="bg-slate-50 rounded-lg p-5 font-mono text-sm text-gray-800 leading-relaxed min-h-[150px] whitespace-pre-wrap border-2 border-slate-200 shadow-inner">
+                                            {generatedPrompt || "Omple els camps de dalt per veure la màgia aparèixer aquí..."}
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                                
+                                <p className="text-center text-gray-500 font-medium text-sm mt-6">
+                                    💡 Copia el text i enganxa'l a ChatGPT, Gemini o qualsevol IA.
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
